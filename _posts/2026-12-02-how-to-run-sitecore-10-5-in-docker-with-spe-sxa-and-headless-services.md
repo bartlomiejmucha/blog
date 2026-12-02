@@ -57,7 +57,7 @@ k8s
 └── ...
 ```
 
-Depending on your Windows version choose `ltsc2025` or `ltsc2025`. Then pick the topology: `xm1`, `xp0` or `xp1`.
+Depending on your Windows version choose `ltsc2022` or `ltsc2025`. Then pick the topology: `xm1`, `xp0` or `xp1`.
 
 The remaining part of this blog post assumes the `xm1` topology.
 
@@ -83,7 +83,7 @@ docker compose up -d
 
 The first run might take a while, as it downloads multiple Docker images.
 
-When it's done, open [https://xm1cm.localhost/sitecore](https://xm1cm.localhost/sitecore) and log in as `admin` with the `-SitecoreAdminPassword` you passed to the init script.
+When it's done, open [https://xm1cm.localhost/sitecore](https://xm1cm.localhost/sitecore) and log in as `admin` with the password you passed to the init script.
 
 ## 5. Add SPE, SXA and Headless Services
 
@@ -104,7 +104,7 @@ If you picked the `ltsc2022` folder, use the `-ltsc2022` tags instead.
 
 ### 5.2. The folder structure
 
-Inside the `xm1` folder, create a `build` folder with one empty file called `Dockerfile` for each image we customize. Create `docker-compose.override.yml`.
+Inside the `xm1` folder, create a `build` folder. In it, create a subfolder for each image we customize (`cd`, `cm`, `mssql-init` and `solr-init`), each with an empty file called `Dockerfile`. Next to `docker-compose.yml`, create an empty `docker-compose.override.yml`.
 
 ``` text
 xm1
