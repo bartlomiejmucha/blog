@@ -258,6 +258,8 @@ If the vanilla environment is still running, stop it first:
 docker compose down
 ```
 
+If you started vanilla Sitecore in step 4, the `solr-data` folder already contains the Solr cores from that run. With those in place, `solr-init` failed for me after adding SXA and its `cores-sxa.json`. Delete everything in `solr-data` except the `readme.md` file, so `solr-init` can create all cores again, including the SXA ones.
+
 Then build the custom images and start everything again:
 
 ``` powershell
@@ -267,7 +269,7 @@ docker compose up -d --build
 ## 6. Check that the modules are there
 
 - **SPE**: on the Launchpad you should now see **PowerShell ISE** and **PowerShell Reports**. Open the ISE and run `Get-Item master:/` to be sure it works.
-- **SXA**: in the Content Editor, right-click the `/sitecore/content` item and you should see the SXA *Tenant* option under *Insert*.
+- **SXA**: in the Content Editor, right-click the `/sitecore/content` item and you should see the SXA options under *Insert*.
 - **Headless Services**: in the Content Editor you should see the JSS templates under `/sitecore/templates/Foundation/JavaScript Services`.
 
 ## Day to day
