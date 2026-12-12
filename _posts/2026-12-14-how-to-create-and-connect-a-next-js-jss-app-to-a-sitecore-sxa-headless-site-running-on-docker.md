@@ -121,19 +121,11 @@ The app only uses two of those values, the host name and the API key. Environmen
 
 The deployment secret is only used by the `jss deploy` commands that send items to Sitecore's import service: `jss deploy items` and `jss deploy app` import the items defined in the app's code, and `jss deploy component` and `jss deploy template` create a single rendering or template. This article doesn't use any of them, so you don't need it. If you ever want to [import a JSS app into your headless site](https://doc.sitecore.com/xp/en/developers/sxa/105/sitecore-experience-accelerator/import-a-jss-app-into-your-headless-site.html), enter the secret in the Content Editor, in the *DeploymentSecret* field of the `[headless site]/Settings` item, instead of deploying the config file.
 
-## 7. Clean up the config patch before you deploy it
+## 7. Don't deploy the config patch as it is
 
-The template comes with `sitecore/config/blog-sxa.config`, and the walkthrough tells you to deploy it with `jss deploy config`. **Don't deploy it as it is.** It contains a `<site name="blog-sxa">` and an `<app name="blog-sxa">` pointing at `/sitecore/content/blog-sxa`. With Headless SXA, the Site Grouping item already defines the site, and SXA registers the JSS app for it. Deploying the patch adds a second, conflicting site.
+The template comes with `sitecore/config/blog-sxa.config`, and the walkthrough tells you to deploy it with `jss deploy config`. **You don't need it for local development.** It registers a `<site name="blog-sxa">` and an `<app name="blog-sxa">`, but with Headless SXA the Site Grouping item already defines the site, so deploying the file as it is adds a second, conflicting site. The [SXA documentation](https://doc.sitecore.com/xp/en/developers/sxa/105/sitecore-experience-accelerator/import-a-jss-app-into-your-headless-site.html) says the same: comment out the app and site nodes if you use config deployment.
 
-The [SXA documentation](https://doc.sitecore.com/xp/en/developers/sxa/105/sitecore-experience-accelerator/import-a-jss-app-into-your-headless-site.html) mentions this too: the headless site defaults live in `Site/Settings`, and if you use config deployment, you should comment out the app and site nodes.
-
-The rest of the file is useful, though: the `allowedMediaParams` whitelist for Next.js image resizing, and the `IncludeServerUrlInMediaUrls` settings, which route media through Next.js instead of exposing the CM URL. So delete the whole `<sites>` element and the `<app>` element inside `<javaScriptServices><apps>`, then deploy:
-
-``` powershell
-jss deploy config
-```
-
-It copies `sitecore/config/*.config` to `deploy\cm\App_Config\Include\zzz` (the `instancePath` from `jss setup` plus the `sitecoreConfigPath` from `package.json`), and the watcher in the CM container picks it up.
+If you deploy it later, for example for the `allowedMediaParams` image resizing whitelist, remove the `<site>` and `<app>` elements first. Its `IncludeServerUrlInMediaUrls` settings don't affect the SXA site anyway, because SXA uses its own `sxa-jss` layout configuration.
 
 ## 8. Set the site name
 
