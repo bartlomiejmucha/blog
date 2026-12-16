@@ -78,7 +78,7 @@ The full steps are in the walkthroughs for [React, Angular and Vue.js](https://d
 
 ## Next.js, Sitecore-first and SXA
 
-There is nothing to import, the build doesn't go to Sitecore, and SXA already defines the site. So you don't need `jss deploy` to connect the app. I didn't find a page that says it directly, but that is how I connected the app in the [previous article]({{ site.baseurl }}{% post_url 2026-12-14-how-to-create-and-connect-a-next-js-jss-app-to-a-sitecore-sxa-headless-site-running-on-docker %}).
+There is nothing to import, the build doesn't go to Sitecore, and SXA already defines the site. So you don't need `jss deploy` to connect the app.
 
 The exception is the config, if your app resizes images. The sizes have to be [whitelisted in `allowedMediaParams`](https://doc.sitecore.com/xp/en/developers/hd/23/sitecore-headless-development/media-handler.html), otherwise Sitecore returns the image without resizing it. The config patch from the Next.js template already has a list of sizes, so add yours if needed and deploy it cleaned up as described above.
 
