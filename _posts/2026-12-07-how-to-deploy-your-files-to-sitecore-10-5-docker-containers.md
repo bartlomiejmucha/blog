@@ -94,10 +94,11 @@ COPY --from=spe C:\module\cm\content C:\inetpub\wwwroot
 
 COPY --from=hs C:\module\cm\content C:\inetpub\wwwroot
 COPY --from=hs C:\module\tools C:\module\tools
+RUN C:\module\tools\Initialize-Content.ps1 -TargetPath C:\inetpub\wwwroot; `
+  Remove-Item -Path C:\module -Recurse -Force;
 
 COPY --from=sxa C:\module\cm\content C:\inetpub\wwwroot
 COPY --from=sxa C:\module\tools C:\module\tools
-
 RUN C:\module\tools\Initialize-Content.ps1 -TargetPath C:\inetpub\wwwroot; `
   Remove-Item -Path C:\module -Recurse -Force;
 ```
@@ -125,10 +126,11 @@ COPY --from=tools C:\tools C:\tools
 
 COPY --from=hs C:\module\cd\content C:\inetpub\wwwroot
 COPY --from=hs C:\module\tools C:\module\tools
+RUN C:\module\tools\Initialize-Content.ps1 -TargetPath C:\inetpub\wwwroot; `
+  Remove-Item -Path C:\module -Recurse -Force;
 
 COPY --from=sxa C:\module\cd\content C:\inetpub\wwwroot
 COPY --from=sxa C:\module\tools C:\module\tools
-
 RUN C:\module\tools\Initialize-Content.ps1 -TargetPath C:\inetpub\wwwroot; `
   Remove-Item -Path C:\module -Recurse -Force;
 ```
