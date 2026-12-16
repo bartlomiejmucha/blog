@@ -147,7 +147,7 @@ RUN C:\module\tools\Initialize-Content.ps1 -TargetPath C:\inetpub\wwwroot; `
   Remove-Item -Path C:\module -Recurse -Force;
 ```
 
-Note that `Initialize-Content.ps1` runs twice. Headless Services and SXA both ship a script with this name, and each one applies only its own `Web.config` changes. If you copy both and run it once at the end, the SXA script overwrites the Headless Services one, the JSS media handler is missing from `Web.config`, and every `/-/jssmedia/` image returns a 404.
+Note that there are two different `Initialize-Content.ps1` scripts. Headless Services and SXA each ship their own, and each one applies only its own `Web.config` changes. If you copy both and run it once at the end, the SXA script overwrites the Headless Services one, the JSS media handler is missing from `Web.config`, and every `/-/jssmedia/` image returns a 404.
 
 ### 5.4. The cm Dockerfile
 
