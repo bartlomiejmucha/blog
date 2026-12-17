@@ -71,7 +71,7 @@ For Next.js, just deploy the app to its own host.
 | `jss deploy files` | not Next.js |
 | `jss deploy app` | code-first and not Next.js |
 | `jss deploy config` | not SXA, or SXA with a cleaned-up config |
-| `jss deploy component`, `jss deploy template` | Sitecore-first, optional |
+| `jss deploy component`, `jss deploy template` | Sitecore-first, not SXA, optional |
 {: .table}
 
 The full steps are in the walkthroughs for [React, Angular and Vue.js](https://doc.sitecore.com/xp/en/developers/hd/23/sitecore-headless-development/walkthrough--connecting-a-jss-application-to-sitecore.html) and for [Next.js](https://doc.sitecore.com/xp/en/developers/hd/23/sitecore-headless-development/walkthrough--connecting-a-code-first-jss-next-js-application-to-sitecore.html).
