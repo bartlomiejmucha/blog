@@ -39,6 +39,21 @@ Artykuły:
 - [] How to extend MSDeploy with custom providers for Unicorn and Transform Files
 - [] VIDEO: How to set up Build & Release pipelines on VSTS step by step (to generate WDP package, apply transform files and sync unicorn by MSDeploy)
 - [] Helix Publishing Pipeline by Richard Szalay
+- [] Traefik: how it works with Docker and Sitecore (Traefik labels, routing and services)
+- [] Sitecore JSS: SSG vs SSR, what issues we might face if we choose SSG (review the JSS documentation page by page)
+  - display name routing does not work with SSG: https://doc.sitecore.com/xp/en/developers/hd/23/sitecore-headless-development/routing-and-page-composition-in-jss-next-js-apps.html
+  - Sitecore Forms need REST + SSR (see the Forms article below)
+- [] How to use Sitecore Forms in a Next.js JSS app on a Headless SXA site (follow-up to the 2026-12-14 article)
+  - docs: walkthrough https://doc.sitecore.com/xp/en/developers/hd/23/sitecore-headless-development/walkthrough--using-a-sitecore-form-in-jss-applications.html and Next.js page https://doc.sitecore.com/xp/en/developers/hd/23/sitecore-headless-development/implement-a-sitecore-form-in-a-jss-next-js-app.html
+  - don't run `jss deploy component Form` on SXA (overwrites JSS Layout Placeholders, pages render empty - covered in "jss deploy or not?", link to it); create the JSON rendering by hand: Datasource location `/sitecore/Forms`, Datasource template `/sitecore/templates/System/Forms/Form`, Rendering Contents Resolver *Sitecore Forms Resolver*, add it to Available Renderings
+  - form needs submit actions (Save data, Redirect to page), otherwise submit returns `success: true` but saves nothing and `redirectUrl: null`
+  - npm: `@sitecore-jss/sitecore-jss-forms` + `@sitecore-jss/sitecore-jss-react-forms` (~23.0.0, React 19 OK)
+  - component file must be `src/components/Form.tsx` (componentBuilder registers by file name), not `JssNextForm.tsx` like in the docs; `sitecoreApiHost={''}`, `useRouter` instead of `withRouter`, `import config from 'temp/config'`
+  - rewrite `/api/jss/:path*` in `next.config.js` (docs say `next.config.base.js`, doesn't exist in the template); proxy matcher already excludes `/api`
+  - REST + SSR: `FETCH_WITH=REST` in `.env.local`, `getServerSideProps` in `[[...path]].tsx`. Why: CM sets `__RequestVerificationToken` + `ASP.NET_SessionId` on the layout response, only `RestLayoutService` with req/res forwards Set-Cookie. GraphQL test: submit 500, CM log *HttpAntiForgeryException: The required anti-forgery cookie "__RequestVerificationToken" is not present*. REST: 200 `success: true`
+  - cookies: app on http://localhost:3000, CM cookies `secure; SameSite=None` -> XDT transform in `build\cm\Dockerfile` (`httpCookies requireSSL="false" sameSite="Unspecified"`, `sessionState cookieSameSite="Unspecified"`), dev only. Check if Chrome on localhost works without it (not tested)
+  - side note: React warning "Each child in a list should have a unique key prop" comes from sitecore-jss-react-forms, not our code
+  - still to test: real browser submit (only simulated with Node so far), Save data entries in Forms reports, redirect via `router.push`, Experience Editor
 
 
 
