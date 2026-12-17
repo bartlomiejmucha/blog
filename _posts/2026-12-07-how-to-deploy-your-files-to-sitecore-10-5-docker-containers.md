@@ -103,7 +103,7 @@ RUN C:\module\tools\Initialize-Content.ps1 -TargetPath C:\inetpub\wwwroot; `
   Remove-Item -Path C:\module -Recurse -Force;
 ```
 
-Note that we copy to `C:\tools` and not to `C:\module\tools`. The `RUN` instruction at the end removes `C:\module`, and we need the tools to stay in the final image.
+Note that we copy to `C:\tools` and not to `C:\module\tools`. The `RUN` instructions remove `C:\module`, and we need the tools to stay in the final image.
 
 ## 4. Add the tools to the cd Dockerfile
 
