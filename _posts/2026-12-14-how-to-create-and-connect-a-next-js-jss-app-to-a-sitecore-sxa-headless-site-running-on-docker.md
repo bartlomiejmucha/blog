@@ -35,7 +35,9 @@ Run the JSS initializer with two templates, `nextjs` and `nextjs-sxa`, and provi
 npx create-sitecore-jss --templates nextjs,nextjs-sxa --appName blog-sxa
 ```
 
-The initializer then asks a few questions about the app. For data fetching choose **GraphQL**, which is the default and recommended option if you work with SitecoreAI or Experience Edge.
+The initializer then asks a few questions about the app. For data fetching choose **GraphQL**, which is the default and recommended option if you work with SitecoreAI or Experience Edge. For prerendering keep the default, **SSG**.
+
+If you want to use **Sitecore Forms**, choose **REST** and **SSR** instead. Both options can be changed later.
 
 ## 2. Fix the npm scripts for npm 12
 
