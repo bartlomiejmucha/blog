@@ -11,7 +11,7 @@ Sitecore has good walkthroughs for [creating a JSS Next.js app with the initiali
 
 The problem is that the steps are spread across several pages, and the JSS walkthroughs assume a code-first JSS app and a non-SXA site. Some steps are different when you connect the app to a Headless SXA site and run Sitecore in Docker.
 
-On top of that, the current initializer gives you **Next.js 16** and **React 19**. With them, the Experience Editor first showed me a blank page in development mode, and once that was fixed, renderings could not be selected. Neither problem is covered in the official docs. The blank page is explained in [a blog post by Mannkumar Pandya](https://exploringsitecore1.wordpress.com/2026/10/22/sitecore-experience-editor-shows-a-blank-page-after-upgrading-to-next-js-16/), but I didn't find anything about the second one.
+On top of that, the current initializer gives you **Next.js 16** and **React 19**. With them, the Experience Editor first showed me a blank page in development mode, and once that was fixed, renderings could not be selected. Neither problem is covered in the official docs. The blank page is explained in [a blog post by Mannkumar Pandya](https://exploringsitecore1.wordpress.com/2026/10/22/sitecore-experience-editor-shows-a-blank-page-after-upgrading-to-next-js-16/), but I didn't find anything about the second one. Images didn't work either.
 
 So this post is the whole path from an empty folder to a working Experience Editor, with every fix I needed along the way.
 
@@ -117,15 +117,33 @@ My answers:
 
 The app only uses two of those values, the host name and the API key. Environment variables like `SITECORE_API_HOST` and `SITECORE_API_KEY` take priority over this file, so you can also skip `jss setup` and put both values in `.env.local`.
 
-`jss setup` also creates `sitecore/config/blog-sxa.deploysecret.config`, and **you should delete it**. It registers an `<app name="blog-sxa">` with the deployment secret, and with a Headless SXA site the app is already defined by the site's *Settings* item.
+## 7. Clean up and deploy the config patch
 
-The deployment secret is only used by the `jss deploy` commands that send items to Sitecore's import service: `jss deploy items` and `jss deploy app` import the items defined in the app's code, and `jss deploy component` and `jss deploy template` create a single rendering or template. This article doesn't use any of them, so you don't need it. If you ever want to [import a JSS app into your headless site](https://doc.sitecore.com/xp/en/developers/sxa/105/sitecore-experience-accelerator/import-a-jss-app-into-your-headless-site.html), enter the secret in the Content Editor, in the *DeploymentSecret* field of the `[headless site]/Settings` item, instead of deploying the config file.
+The `sitecore/config` folder now has two files, and `jss deploy config` copies both to Sitecore. **Don't deploy them as they are.** They register a site and an app called `blog-sxa`, but with Headless SXA both are already defined in items, so you would get conflicting ones.
 
-## 7. Don't deploy the config patch as it is
+**Delete `blog-sxa.deploysecret.config`.** It registers the app with the deployment secret, which is only needed to import items with commands like `jss deploy items`. We don't import anything here. If you ever do, [enter the secret in the *DeploymentSecret* field](https://doc.sitecore.com/xp/en/developers/sxa/105/sitecore-experience-accelerator/import-a-jss-app-into-your-headless-site.html) of the site's *Settings* item instead.
 
-The template comes with `sitecore/config/blog-sxa.config`, and the walkthrough tells you to deploy it with `jss deploy config`. **You don't need it for local development.** It registers a `<site name="blog-sxa">` and an `<app name="blog-sxa">`, but with Headless SXA the Site Grouping item already defines the site, so deploying the file as it is adds a second, conflicting site. The [SXA documentation](https://doc.sitecore.com/xp/en/developers/sxa/105/sitecore-experience-accelerator/import-a-jss-app-into-your-headless-site.html) says the same: comment out the app and site nodes if you use config deployment.
+**Edit `blog-sxa.config`.** Remove the `<site>` and `<app>` elements, and add this next to the `default` and `jss` configs:
 
-If you deploy it later, for example for the `allowedMediaParams` image resizing whitelist, remove the `<site>` and `<app>` elements first. Its `IncludeServerUrlInMediaUrls` settings don't affect the SXA site anyway, because SXA uses its own `sxa-jss` layout configuration.
+``` xml
+<config name="sxa-jss">
+  <rendering>
+    <renderingContentsResolver>
+      <IncludeServerUrlInMediaUrls>false</IncludeServerUrlInMediaUrls>
+    </renderingContentsResolver>
+  </rendering>
+</config>
+```
+
+This makes the media URLs relative, because the app proxies `/-/` URLs to Sitecore. The template sets it only for `default` and `jss`, but SXA uses `sxa-jss`.
+
+Now deploy the cleaned-up config:
+
+``` powershell
+jss deploy config
+```
+
+It copies the file to `App_Config\Include\zzz` in the `deploy\cm` folder. If you skipped `jss setup`, copy it there by hand.
 
 ## 8. Set the site name
 
@@ -261,9 +279,49 @@ And replace the content `<div>` at the end of the component, so that in the brow
 
 After you run `jss start:production` again and reload the page, renderings get their frame and toolbar, and you can select, move and remove them. One side effect: components are not interactive inside the Experience Editor, so things like click handlers won't run there. Editing and normal visits are not affected.
 
+## 14. Make images work
+
+Add an *Image* rendering to the page, and you run into the next problem. The template uses `NextImage`, a wrapper for `next/image`, and besides the relative URLs from step 7 it needs two more changes.
+
+### 14.1. Stop Traefik from trusting forwarded headers
+
+Proxied images return a 500 error, with this in the CM event log:
+
+``` text
+X-Forwarded-Port and port from the host should be the same
+```
+
+Next.js sends `X-Forwarded-Host: localhost:3000`, Traefik passes it on, and the port doesn't match. Remove this line from the `traefik` service in `docker-compose.yml`, so Traefik sets its own headers instead:
+
+``` yaml
+      - "--entryPoints.websecure.forwardedHeaders.insecure"
+```
+
+Then run `docker compose up -d traefik`.
+
+### 14.2. Allow media URLs in `next.config.js`
+
+The page itself still returns a 500 error:
+
+``` text
+Error: Image with src "/-/jssmedia/..." is using a query string which is not configured in images.localPatterns.
+```
+
+Next.js 16 [doesn't allow query strings](https://nextjs.org/docs/app/guides/upgrading/version-16) in local image URLs by default, and Sitecore media URLs have them. Add `localPatterns` to the existing `images` section:
+
+``` js
+localPatterns: [
+  { pathname: '/-/media/**' },
+  { pathname: '/-/jssmedia/**' },
+  { pathname: '**', search: '' }, // the default for everything else
+],
+```
+
+Restart the app, and the image should be there. If it returns a 404, the JSS media handler is missing on the CM. Update your Dockerfile to match the [Sitecore 10.5 Docker article]({{ site.baseurl }}{% post_url 2026-12-02-how-to-run-sitecore-10-5-in-docker-with-spe-sxa-and-headless-services %}) and rebuild the image.
+
 ## So does it work?
 
-Yes. `jss start:connected` serves the `Blog` site on `http://localhost:3000` with hot reload, straight from the CM's `master` database, so you see changes without publishing. For the Experience Editor, run `jss start:production` instead. There you can add SXA renderings to `headless-header`, `headless-main` and `headless-footer`, edit their fields in place and move them around, all rendered by your local Next.js app.
+Yes. `jss start:connected` serves the `Blog` site on `http://localhost:3000` with hot reload, straight from the CM's `master` database, so you see changes without publishing. For the Experience Editor, run `jss start:production` instead. There you can add SXA renderings to `headless-header`, `headless-main` and `headless-footer`, edit their fields in place and move them around, all rendered by your local Next.js app. Images work too.
 
 From here, adding your own component is a matter of creating a JSON rendering in Sitecore and a React component with the same name in `src/components`.
 
